@@ -1,0 +1,86 @@
+:root {
+  --font-main: var(--font-apfel), 'Helvetica Neue', Arial, sans-serif;
+  --font-title: var(--font-comic), var(--font-main); /* "TREAT." and slide titles */
+
+  /* Cool grey page with white cards */
+  --bg: #f3f3f5; /* also themeColor in layout.js */
+  --bg-glass: rgba(243, 243, 245, 0.85); /* --bg, see-through (mobile dots bar) */
+  --ink: #111111;
+  --ink-soft: rgba(17, 17, 17, 0.62);
+  --accent: rgb(150, 27, 251);
+  --accent-ink: #ffffff;
+  --accent-soft-solid: #efe3ff;
+  --highlight-color: rgba(150, 27, 251, 0.295);
+  --card-bg: #ffffff;
+  --line: rgba(17, 17, 17, 0.14);
+
+  /* Type scale: the only four text sizes on the site (plus the "Treat." wordmark, which is the logo).
+     heading – slide titles
+     large   – tagline, contact text, card titles, prices, FAQ questions, big buttons
+     body    – paragraphs (the whole About text), card text, schedule, FAQ answers, regular buttons
+     small   – chips, footnotes, corner buttons */
+  --fs-heading: clamp(2.5rem, 6vw, 5.5rem);
+  --fs-large: clamp(1.15rem, 1.7vw, 1.6rem); /* also hard-coded in FloatingNav.js (heroFontPx) */
+  --fs-body: clamp(1rem, 1.2vw, 1.15rem);
+  --fs-small: 0.8rem; /* also CORNER_FONT_REM in FloatingNav.js */
+
+  /* Weights, chosen by role (never per slide):
+     titles ("TREAT." + slide titles) use the title font, which has a single weight
+     700 – things you click or that label something: buttons, chips, card titles, prices, FAQ questions
+     400 – everything you read */
+
+  /* Hand-drawn shapes: every corner is rounded a little differently, like a mat rolled out by
+     hand and the uneven strokes of the title font. Kept very subtle on purpose.
+     pill  – buttons and chips. The large values get scaled down by the browser to fit any
+             height, keeping the same slight unevenness on every size.
+     card  – the three booking cards each get their own shape (a, b, c).
+     mat   – the big button pairs (Book a Class / About, Instagram / WhatsApp): small rounded
+             rectangles like mats, each of a pair a little different (a, b). In em, so they
+             scale with the button (the hero buttons grow and shrink as they fly to the corner).
+     photo – photo frames and image placeholders. */
+  --shape-pill: 999px 790px 940px 850px / 940px 850px 999px 790px;
+  --shape-card-a: 32px 19px 29px 17px / 19px 31px 16px 30px;
+  --shape-card-b: 18px 31px 20px 30px / 30px 17px 32px 20px;
+  --shape-card-c: 29px 17px 32px 21px / 17px 30px 22px 31px;
+  --shape-mat-a: 1.05em 0.6em 0.95em 0.55em / 0.6em 1em 0.5em 0.95em;
+  --shape-mat-b: 0.6em 1em 0.65em 0.95em / 0.95em 0.55em 1.05em 0.65em;
+  --shape-photo: 21px 12px 19px 11px / 12px 20px 10px 21px;
+  --shape-photo-lg: 26px 14px 24px 13px / 14px 25px 12px 26px;
+  --shape-dot: 53% 47% 51% 49% / 48% 52% 47% 53%;
+
+  /* Horizontal space reserved for the dots column on desktop */
+  --dots-space: 60px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-main);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: var(--highlight-color);
+}
