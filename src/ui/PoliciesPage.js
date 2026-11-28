@@ -30,7 +30,6 @@ const Page = styled.main`
 const Back = styled.a`
   display: inline-flex;
   align-items: center;
-  gap: 0.5em;
   font-weight: 700;
   font-size: var(--fs-small);
   padding: 0.95em 1.6em;
@@ -112,7 +111,7 @@ const Rules = styled.ul`
 export const PoliciesPage = () => (
   <Scroller>
     <Page>
-      <Back href="/">← {policies.backLabel}</Back>
+      <Back href="/">{policies.backLabel}</Back>
       <Title><HandText upper wobble={0.6}>{policies.heading}</HandText></Title>
       <Intro>{policies.intro}</Intro>
       <Updated>{policies.updated}</Updated>

@@ -80,6 +80,9 @@ export const book = {
       schedule: ["We'll find a time that works for you"],
       price: '€60',
       link: 'bookPrivate',
+      // 16:9, 1600 × 900 px, in public/images
+      image: '/images/book-private.jpg',
+      imageAlt: 'Sasha in red sitting on a light blue mat at home, hugging one knee and looking at the camera',
     },
   ],
 };
