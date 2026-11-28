@@ -1,6 +1,6 @@
 'use client'
 import styled from "styled-components";
-import { book, links } from "@/content/site";
+import { book, links, policies } from "@/content/site";
 import { SlideFrame, SlideInner, SectionHeading, BodyText, ExternalButton, Reveal, Placeholder, MOBILE } from "../primitives";
 
 const Header = styled.div`
@@ -159,6 +159,33 @@ const Schedule = styled.ul`
   line-height: 1.6;
 `;
 
+// "Use FIRSTFREE to get a free class": the code looks like a little coupon. One tap or click
+// selects the whole code, so it is easy to copy for the booking checkout.
+const Promo = styled.p`
+  font-size: var(--fs-body);
+  line-height: 1.6;
+`;
+
+const Code = styled.span`
+  display: inline-block;
+  margin: 0 0.15em;
+  padding: 0 0.45em;
+  border: 1.5px dashed var(--accent);
+  border-radius: 0.4em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  user-select: all;
+  -webkit-user-select: all;
+`;
+
+// Puts the code inside the sentence in its coupon style
+const withCode = (text, code) => {
+  const at = code ? text.indexOf(code) : -1;
+  if (at < 0) return text;
+  return <>{text.slice(0, at)}<Code>{code}</Code>{text.slice(at + code.length)}</>;
+};
+
 const Footer = styled.div`
   display: flex;
   align-items: center;
@@ -177,6 +204,11 @@ const Note = styled.p`
   margin-top: 1.25rem;
   font-size: var(--fs-small);
   color: var(--ink-soft);
+
+  a {
+    font-weight: 700;
+    color: var(--accent);
+  }
 `;
 
 export const Book = () => (
@@ -202,6 +234,7 @@ export const Book = () => (
                 <CardText>{card.description}</CardText>
                 <Facts>{card.facts.map((f) => <li key={f}>{f}</li>)}</Facts>
                 <Schedule>{card.schedule.map((s) => <li key={s}>{s}</li>)}</Schedule>
+                {card.promo && <Promo>{withCode(card.promo, card.promoCode)}</Promo>}
                 <Footer>
                   <Price>{card.price}</Price>
                   <Choose href={links[card.link]}>Choose</Choose>
@@ -211,7 +244,7 @@ export const Book = () => (
           </Reveal>
         ))}
       </Cards>
-      <Note>{book.timezoneNote}</Note>
+      <Note>{book.timezoneNote} <a href="/policies">{policies.heading}</a></Note>
     </SlideInner>
   </SlideFrame>
 );

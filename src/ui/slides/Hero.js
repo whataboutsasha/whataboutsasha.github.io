@@ -1,6 +1,5 @@
 'use client'
-import styled from "styled-components";
-import { motion } from "framer-motion";
+import styled, { keyframes } from "styled-components";
 import { hero } from "@/content/site";
 import { HandText } from "../HandText";
 import { SlideFrame, SlideInner, MOBILE } from "../primitives";
@@ -42,7 +41,17 @@ const Title = styled.h1`
   gap: 0.4em;
 `;
 
-const Brand = styled(motion.span)`
+// The title rises in on load. A CSS animation (not JavaScript): it starts with the very first
+// paint and runs on the GPU, so it is smooth while the page is still loading.
+const rise = (from) => keyframes`
+  from { opacity: 0; transform: translateY(${from}px); }
+  to { opacity: 1; transform: none; }
+`;
+const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+const Brand = styled.span`
+  display: block;
+  animation: ${rise(40)} 0.8s ${ease} both;
   font-family: var(--font-title);
   font-weight: 400; /* the title font has one weight; never let the browser fake bold */
   font-size: clamp(5rem, 21vw, 19rem);
@@ -55,7 +64,9 @@ const Brand = styled(motion.span)`
   }
 `;
 
-const Tagline = styled(motion.span)`
+const Tagline = styled.span`
+  display: block;
+  animation: ${rise(20)} 0.8s ${ease} 0.15s both;
   /* Part of the branding with "TREAT.": same title font. Like the wordmark, it has its own
      size, outside the type scale. */
   font-family: var(--font-title);
@@ -74,8 +85,6 @@ const ButtonsSlot = styled.div`
   height: calc(var(--fs-large) * 3.3);
 `;
 
-const ease = [0.22, 1, 0.36, 1];
-
 export const Hero = ({ slotRef }) => (
   <HeroFrame id="home">
     {/* Each screen loads one copy: phones the small one, sharp (Retina) screens the large one */}
@@ -91,10 +100,10 @@ export const Hero = ({ slotRef }) => (
     </picture>
     <Content>
       <Title>
-        <Brand style={{ willChange: 'auto' }} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }}>
+        <Brand>
           <HandText upper wobble={0.6}>{hero.brand}</HandText>
         </Brand>
-        <Tagline style={{ willChange: 'auto' }} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease, delay: 0.15 }}>
+        <Tagline>
           <HandText wobble={0.6}>{hero.tagline}</HandText>
         </Tagline>
       </Title>

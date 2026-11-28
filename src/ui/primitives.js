@@ -1,6 +1,6 @@
 'use client'
 import styled, { css } from "styled-components";
-import { motion } from "framer-motion";
+import { useEffect, useRef } from "react";
 import { HandText } from "./HandText";
 
 export const MOBILE = '(max-width: 800px)';
@@ -104,21 +104,40 @@ export const ExternalButton = ({ href, children, ...rest }) =>
     </Button>
   );
 
-// Fades content up the first time it scrolls into view.
-export const Reveal = ({ children, delay = 0, ...rest }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 30 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, amount: 0.15 }}
-    transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay }}
-    {...rest}
-    // framer-motion would otherwise leave will-change on after the fade-in, keeping every
-    // block in GPU memory for nothing (Firefox warns about it on phones).
-    style={{ willChange: 'auto', ...rest.style }}
-  >
-    {children}
-  </motion.div>
-);
+// Fades content up the first time it scrolls into view. A CSS transition of opacity and
+// transform only, so the browser runs it on the GPU, smooth even while a slide is swiping in.
+const RevealBox = styled.div`
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s, transform 0.6s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: ${(p) => p.$delay}s;
+
+  &[data-shown] {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transform: none;
+  }
+`;
+
+export const Reveal = ({ children, delay = 0, ...rest }) => {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        el.setAttribute('data-shown', '');
+        io.disconnect();
+      }
+    }, { threshold: 0.15 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return <RevealBox ref={ref} $delay={delay} {...rest}>{children}</RevealBox>;
+};
 
 export const Placeholder = styled.div`
   width: 100%;

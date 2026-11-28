@@ -37,7 +37,7 @@ const Question = styled.button`
   }
 `;
 
-const Icon = styled(motion.span)`
+const Icon = styled.span`
   flex-shrink: 0;
   display: grid;
   place-items: center;
@@ -48,7 +48,8 @@ const Icon = styled(motion.span)`
   background: ${(p) => (p.$open ? 'var(--accent)' : 'var(--accent-soft-solid)')};
   color: ${(p) => (p.$open ? 'var(--accent-ink)' : 'var(--accent)')};
   font-size: 0.8em;
-  transition: background-color 0.25s, color 0.25s;
+  transform: rotate(${(p) => (p.$open ? 45 : 0)}deg);
+  transition: background-color 0.25s, color 0.25s, transform 0.25s;
 `;
 
 const Answer = styled(motion.div)`
@@ -66,7 +67,7 @@ const FaqItem = ({ q, a, open, onToggle, id }) => (
   <Item>
     <Question onClick={onToggle} aria-expanded={open} aria-controls={id}>
       {q}
-      <Icon $open={open} animate={{ rotate: open ? 45 : 0 }} transition={{ duration: 0.25 }} aria-hidden>
+      <Icon $open={open} aria-hidden>
         +
       </Icon>
     </Question>

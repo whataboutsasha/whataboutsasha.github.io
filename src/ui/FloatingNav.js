@@ -1,22 +1,24 @@
 'use client'
 import { useEffect, useRef, useState } from "react";
 import styled from "styled-components";
-import { animate } from "framer-motion";
 import { hero } from "@/content/site";
 
 // One fixed button bar: big inside the hero's button slot, small in the top-right corner.
 //
-// The flight between the two spots animates the bar's real font size (everything inside is
-// sized in em) together with its position. No zoom/scale is ever used, so the text is real,
-// crisp text on every frame and there is no swap at the end that could jump. The bar is
-// isolated with CSS containment, so re-rendering it each frame only touches these two buttons.
+// The bar is always laid out at the hero size; in the corner it is scaled down. The flight
+// between the two spots is a CSS transition of transform only, which the browser runs on the
+// GPU at the screen's full frame rate, even when the page is busy or the iPhone limits
+// JavaScript animations (Low Power Mode). The text stays real text: at rest it is drawn
+// sharp at its final size.
 
 const CORNER_FONT_REM = 0.8; // = --fs-small
-const spring = { type: 'spring', stiffness: 260, damping: 30, mass: 0.9 };
+
+// The spring the bar used to fly with (almost no overshoot), sampled into a CSS easing
+const FLIGHT = '0.55s linear(0, 0.081, 0.242, 0.413, 0.564, 0.686, 0.778, 0.847, 0.895, 0.93, 0.953, 0.969, 0.98, 0.987, 0.992, 0.995, 0.997, 0.998, 0.999, 0.999, 1)';
+// Older browsers without linear(): a close curve
+const FLIGHT_FALLBACK = '0.55s cubic-bezier(0.25, 0.9, 0.3, 1)';
 
 const remPx = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-// = --fs-large in globals.css: clamp(1.15rem, 1.7vw, 1.6rem)
-const heroFontPx = () => Math.min(Math.max(1.15 * remPx(), 0.017 * window.innerWidth), 1.6 * remPx());
 
 const Bar = styled.nav`
   position: fixed;
@@ -25,12 +27,19 @@ const Bar = styled.nav`
   z-index: 1000;
   display: flex;
   gap: 0.5em;
-  font-size: ${CORNER_FONT_REM}rem;
-  /* layout containment keeps per-frame re-rendering local to the bar.
+  font-size: var(--fs-large); /* the hero size; the corner size is reached by scaling */
+  transform-origin: 0 0;
+  /* layout containment keeps the bar's own changes local.
      No paint containment: it would clip the buttons' shadow into a grey box. */
   contain: layout style;
   opacity: 0;
   transition: opacity 0.6s 0.35s;
+
+  /* Switched on after the first placement, so the bar doesn't fly in on page load */
+  &[data-flying] {
+    transition: opacity 0.6s 0.35s, transform ${FLIGHT_FALLBACK};
+    transition: opacity 0.6s 0.35s, transform ${FLIGHT};
+  }
 `;
 
 const springy = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
@@ -39,6 +48,7 @@ const springy = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
 // opposite directions, like mats rolled out by hand, and straighten up with a little bounce on
 // hover.
 const NavButton = styled.a`
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -53,8 +63,20 @@ const NavButton = styled.a`
   background: ${(p) => (p.$variant === 'soft' ? 'var(--accent-soft-solid)' : 'var(--accent)')};
   color: ${(p) => (p.$variant === 'soft' ? 'var(--accent)' : 'var(--accent-ink)')};
   transform: rotate(${(p) => p.$tilt}deg);
-  box-shadow: ${(p) => (p.$onHero ? '0 0 0 rgba(17, 17, 17, 0)' : '0 4px 18px rgba(17, 17, 17, 0.08)')};
-  transition: box-shadow 0.4s, transform 0.35s ${springy};
+  transition: transform 0.35s ${springy};
+
+  /* The soft shadow (only in the corner) fades in and out with opacity, which also runs
+     on the GPU, instead of animating the shadow itself */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 4px 18px rgba(17, 17, 17, 0.08);
+    opacity: ${(p) => (p.$onHero ? 0 : 1)};
+    transition: opacity 0.4s;
+    pointer-events: none;
+  }
 
   @media (hover: hover) and (pointer: fine) {
     &:hover { transform: rotate(0deg) translateY(-2px); }
@@ -63,11 +85,10 @@ const NavButton = styled.a`
 
 export const FloatingNav = ({ onHero, slotRef, onNavigate }) => {
   const barRef = useRef(null);
-  // What is currently on screen: position and font size (px).
-  const current = useRef(null);
+  const placed = useRef(false);
   const [spots, setSpots] = useState(null);
 
-  // Where the bar rests in each state, and at which font size.
+  // Where the bar rests in each state, and at which scale.
   useEffect(() => {
     const measure = () => {
       const bar = barRef.current;
@@ -77,13 +98,12 @@ export const FloatingNav = ({ onHero, slotRef, onNavigate }) => {
       const s = slot.getBoundingClientRect();
       const h = heroEl.getBoundingClientRect();
       const margin = window.innerWidth <= 800 ? 16 : 24;
-      // The bar's width scales linearly with its font size (everything is in em).
-      const widthPerFontPx = bar.offsetWidth / parseFloat(getComputedStyle(bar).fontSize);
-      const cornerFont = CORNER_FONT_REM * remPx();
+      // offsetWidth / font size are layout values: the transform doesn't change them
+      const scale = (CORNER_FONT_REM * remPx()) / parseFloat(getComputedStyle(bar).fontSize);
       setSpots({
         // hero position = slot position when the page is scrolled to the start
-        hero: { x: Math.round(s.left - h.left), y: Math.round(s.top - h.top), font: heroFontPx() },
-        corner: { x: Math.round(window.innerWidth - widthPerFontPx * cornerFont - margin), y: margin, font: cornerFont },
+        hero: { x: Math.round(s.left - h.left), y: Math.round(s.top - h.top), scale: 1 },
+        corner: { x: Math.round(window.innerWidth - bar.offsetWidth * scale - margin), y: margin, scale },
       });
     };
     measure();
@@ -100,33 +120,15 @@ export const FloatingNav = ({ onHero, slotRef, onNavigate }) => {
   useEffect(() => {
     if (!spots) return;
     const bar = barRef.current;
-    const target = onHero ? spots.hero : spots.corner;
-    // All visual state is written here, in one place.
-    const paint = (state) => {
-      current.current = state;
-      bar.style.fontSize = `${state.font}px`;
-      bar.style.transform = `translate3d(${state.x}px, ${state.y}px, 0)`;
-    };
+    const t = onHero ? spots.hero : spots.corner;
+    bar.style.transform = `translate3d(${t.x}px, ${t.y}px, 0) scale(${t.scale})`;
 
-    // First placement: jump straight into position, then fade in (CSS transition).
-    if (!current.current) {
-      paint(target);
+    // First placement: jump straight into position and fade in; from then on, fly.
+    if (!placed.current) {
+      placed.current = true;
       bar.style.opacity = '1';
-      return;
+      requestAnimationFrame(() => requestAnimationFrame(() => bar.setAttribute('data-flying', '')));
     }
-
-    // Fly from what is on screen now: position and real font size move together.
-    const from = current.current;
-    const flight = animate(0, 1, {
-      ...spring,
-      onUpdate: (p) => paint({
-        x: from.x + (target.x - from.x) * p,
-        y: from.y + (target.y - from.y) * p,
-        font: from.font + (target.font - from.font) * p,
-      }),
-      onComplete: () => paint(target),
-    });
-    return () => flight.stop();
   }, [spots, onHero]);
 
   const go = (id) => (e) => {

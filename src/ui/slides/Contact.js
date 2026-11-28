@@ -1,6 +1,6 @@
 'use client'
 import styled from "styled-components";
-import { contact, links } from "@/content/site";
+import { contact, links, policies } from "@/content/site";
 import { SlideFrame, SlideInner, SectionHeading, ExternalButton, Reveal } from "../primitives";
 
 const Text = styled.p`
@@ -29,6 +29,14 @@ const Buttons = styled.div`
   }
 `;
 
+const PoliciesLink = styled.a`
+  display: inline-block;
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--ink-soft);
+`;
+
 export const Contact = () => (
   <SlideFrame id="contact">
     <SlideInner>
@@ -39,6 +47,7 @@ export const Contact = () => (
           <ExternalButton href={links.instagram}>Instagram</ExternalButton>
           <ExternalButton href={links.whatsapp} $variant="soft">WhatsApp</ExternalButton>
         </Buttons>
+        <PoliciesLink href="/policies">{policies.heading}</PoliciesLink>
       </Reveal>
     </SlideInner>
   </SlideFrame>

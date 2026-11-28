@@ -20,7 +20,7 @@
      body    – paragraphs (the whole About text), card text, schedule, FAQ answers, regular buttons
      small   – chips, footnotes, corner buttons */
   --fs-heading: clamp(2.5rem, 6vw, 5.5rem);
-  --fs-large: clamp(1.15rem, 1.7vw, 1.6rem); /* also hard-coded in FloatingNav.js (heroFontPx) */
+  --fs-large: clamp(1.15rem, 1.7vw, 1.6rem);
   --fs-body: clamp(1rem, 1.2vw, 1.15rem);
   --fs-small: 0.8rem; /* also CORNER_FONT_REM in FloatingNav.js */
 

@@ -1,5 +1,5 @@
 'use client'
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import styled from "styled-components";
 import { MOBILE } from "@/ui/primitives";
 import { FloatingNav } from "@/ui/FloatingNav";
@@ -165,10 +165,12 @@ export default function Home() {
       // The button bar leaves the hero as soon as the page starts moving away from it.
       setAtStart(Math.max(layout.scrollTop, layout.scrollLeft) < 40);
 
-      // Mobile: show a down arrow on slides with more content below, until the visitor scrolls a bit.
+      // Mobile: show a down arrow on slides with more content below, until the visitor has
+      // scrolled three quarters of the way down the slide.
       const el = document.getElementById(slides[index].id);
-      const hasMore = el.scrollHeight - el.clientHeight > 24;
-      setShowScrollHint(window.matchMedia(MOBILE).matches && hasMore && el.scrollTop < 24);
+      const scrollable = el.scrollHeight - el.clientHeight;
+      const hasMore = scrollable > 24;
+      setShowScrollHint(window.matchMedia(MOBILE).matches && hasMore && el.scrollTop < scrollable * 0.75);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
 
@@ -187,15 +189,21 @@ export default function Home() {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'start' });
   }, []);
 
+  // The slides never change with the page state: built once, so scrolling (which updates the
+  // active dot and the button bar) doesn't re-render all their content mid-animation.
+  const slideViews = useMemo(() => (
+    <>
+      <Hero slotRef={heroSlotRef} />
+      <Book />
+      <About />
+      <Faq />
+      <Contact />
+    </>
+  ), []);
+
   return (
     <>
-      <Layout ref={layoutRef}>
-        <Hero slotRef={heroSlotRef} />
-        <Book />
-        <About />
-        <Faq />
-        <Contact />
-      </Layout>
+      <Layout ref={layoutRef}>{slideViews}</Layout>
 
       <FloatingNav onHero={atStart} slotRef={heroSlotRef} onNavigate={scrollToSlide} />
       <ScrollHint show={showScrollHint} />
