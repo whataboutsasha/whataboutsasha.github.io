@@ -35,7 +35,7 @@ export const policies = {
               list: [
                 { label: 'Group online pilates class:', text: '50 minutes, live on Google Meet, suitable for all levels.' },
                 { label: 'Private online pilates class:', text: 'one-on-one, live on Google Meet, tailored to your goals.' },
-                { label: 'Free first class:', text: 'see section 1.8 and 2A.' },
+                { label: 'Free first class:', text: 'see section 1.8 and 3.' },
               ],
             },
             'Current classes, schedule and prices are shown on my website and in the booking system. Prices are in EURO and include VAT.',
@@ -172,11 +172,11 @@ export const policies = {
 
     {
       id: 'free-class',
-      number: '2A',
+      number: '3',
       title: 'Free First Class Policy',
       parts: [
         {
-          number: '2A.1',
+          number: '3.1',
           title: 'Who can book',
           body: [
             'The free first class is for people who have never had a class with me. It is one per person.',
@@ -186,14 +186,14 @@ export const policies = {
           ],
         },
         {
-          number: '2A.2',
+          number: '3.2',
           title: 'Card required',
           body: [
             'To book your free class, you need to add a payment card. You are not charged for the class itself. The card is only used if you cancel late or miss the class, as explained below. When you enter your card, your bank or card provider may show a small temporary authorisation to check that the card works. It is cancelled automatically and is not a charge.',
           ],
         },
         {
-          number: '2A.3',
+          number: '3.3',
           title: 'Cancelling or rescheduling',
           body: [
             {
@@ -205,7 +205,7 @@ export const policies = {
           ],
         },
         {
-          number: '2A.4',
+          number: '3.4',
           title: 'Cancellation reasons (no fee)',
           body: [
             'I will not charge the €10 if you cancel late or miss the class because of:',
@@ -225,7 +225,7 @@ export const policies = {
           ],
         },
         {
-          number: '2A.5',
+          number: '3.5',
           title: 'After your free class',
           body: [
             'If you attend, your free class is used. If you cancel in time, or I cancel, your free class stays available and you can book it again. Ordinary class prices apply to every class after that.',
