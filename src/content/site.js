@@ -1,5 +1,4 @@
 // All website copy and links live here, so text can be edited without touching layout code.
-// Anything marked TODO still needs real info before launch.
 
 export const seo = {
   title: 'Online Pilates with a Teacher | Beginner Pilates at Home',
@@ -81,8 +80,8 @@ export const book = {
       price: '€60',
       link: 'bookPrivate',
       // 16:9, 1600 × 900 px, in public/images
-      image: '/images/book-private.jpg',
-      imageAlt: 'Sasha in red sitting on a light blue mat at home, hugging one knee and looking at the camera',
+      image: '/images/book-private-2.jpg',
+      imageAlt: 'Sasha in red kneeling on a light blue mat at home, looking up at a video call window where a woman holds a pilates pose on all fours',
     },
   ],
 };
@@ -134,11 +133,11 @@ export const faq = {
     },
     {
       q: 'What if I miss a class?',
-      a: 'No worries, life happens! [Add your rebooking or cancellation policy here.]', // TODO
+      a: 'No worries, life happens! You can cancel or reschedule for free up to 12 hours before class, using the link in your confirmation email. If you cancel later than that, or can’t make it, the class counts as used and can’t be refunded or replaced. For your free first class, a €10 fee applies in that case unless you have a good reason, such as illness or an emergency. If something unexpected comes up, message me and I’ll do my best to help.',
     },
     {
       q: 'How do I book?',
-      a: '[Add booking steps here.]', // TODO
+      a: 'Click Book, choose your class (group or private), pick a time and fill in a short health form. You can pay by card or use your class pack or code. You’ll get a confirmation email with your Google Meet link right after booking. New here? Use your one-time code to book your free first class. You’ll just need to add a card, and you won’t be charged unless you cancel late. Need a hand? Message me on Instagram or WhatsApp.',
     },
   ],
 };
@@ -148,19 +147,5 @@ export const contact = {
   text: 'Questions before your first class? I’d love to hear from you! Send me a message anytime.',
 };
 
-// The class policies page (/policies). Laid out like the Muse Movement studio policies:
-// numbered sections, each a list of short rules. Optional bold label per rule:
-// { label: 'Group classes', text: 'Cancel at least … hours before class.' }
-// PLACEHOLDERS ONLY: Sasha writes the real text. Everything in [brackets] is to be replaced.
-export const policies = {
-  heading: 'Class Policies',
-  intro: '[Short intro]',
-  updated: '[Last updated: date]',
-  backLabel: 'Back to the website',
-  sections: [
-    { title: '[Section 1, e.g. booking & payment]', items: [{ text: '[Rule]' }, { text: '[Rule]' }] },
-    { title: '[Section 2, e.g. cancellations]', items: [{ text: '[Rule]' }, { text: '[Rule]' }] },
-    { title: '[Section 3, e.g. joining a class]', items: [{ text: '[Rule]' }, { text: '[Rule]' }] },
-    { title: '[Section 4, e.g. health & safety]', items: [{ text: '[Rule]' }, { text: '[Rule]' }] },
-  ],
-};
+// The terms and policies page (/policies) has its own file: it is long.
+export { policies } from "./policies";
