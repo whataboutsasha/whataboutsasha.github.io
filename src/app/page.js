@@ -36,6 +36,15 @@ const Layout = styled.main`
     overflow-x: scroll;
     overflow-y: hidden;
     scroll-snap-type: x mandatory;
+    /* Fingers only scroll up/down natively here; sideways swipes are handled in the code
+       below, so a slightly slanted swipe on a long slide can't slip to the next slide */
+    touch-action: pan-y pinch-zoom;
+
+    /* While a finger drags the page sideways (and while it glides to the next slide) */
+    &[data-swiping] {
+      scroll-snap-type: none;
+      scroll-behavior: auto;
+    }
   }
 `;
 
@@ -174,51 +183,77 @@ export default function Home() {
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
 
-    // Phones: a swipe that goes more up/down than sideways, on a slide that scrolls (FAQ,
-    // booking cards…), stays on that slide. Thumbs rarely swipe perfectly straight, and the
-    // sideways part of a slanted swipe used to slide the page over to the next slide.
-    // Clearly sideways swipes still change slides as before.
+    // Phones: sideways swipes move the page from slide to slide. The page itself doesn't pan
+    // sideways under the finger (touch-action above): a swipe that starts more up/down than
+    // sideways only scrolls the slide, so the FAQ or the booking cards can be scrolled without
+    // slipping over to the next slide. A swipe that starts sideways drags the page and, on
+    // release, glides to the next or previous slide (or back, if it was a short drag).
     let touch = null;
+    let settleTimer = 0;
+    const settle = () => { // snapping comes back once the glide has finished
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => { delete layout.dataset.swiping; }, 150);
+    };
     const onTouchStart = (e) => {
       touch = null;
       if (e.touches.length !== 1 || !window.matchMedia(MOBILE).matches) return;
-      touch = { x: e.touches[0].clientX, y: e.touches[0].clientY, decided: false, slide: null };
+      const t = e.touches[0];
+      touch = { x: t.clientX, y: t.clientY, left: layout.scrollLeft, mode: null, lastX: t.clientX, lastT: e.timeStamp, v: 0 };
     };
     const onTouchMove = (e) => {
-      if (!touch || touch.decided) return;
-      const dx = e.touches[0].clientX - touch.x;
-      const dy = e.touches[0].clientY - touch.y;
-      if (Math.hypot(dx, dy) < 8) return; // wait for the direction to show
-      touch.decided = true;
-      const slide = e.target.closest?.('section');
-      const scrolls = slide && slide.scrollHeight - slide.clientHeight > 1;
-      if (scrolls && Math.abs(dy) > Math.abs(dx)) {
-        touch.slide = slide;
-        layout.style.overflowX = 'hidden'; // no sideways movement during this swipe
+      if (!touch) return;
+      const t = e.touches[0];
+      const dx = t.clientX - touch.x;
+      const dy = t.clientY - touch.y;
+      if (!touch.mode) {
+        if (Math.hypot(dx, dy) < 6) return; // wait for the direction to show
+        touch.mode = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+        if (touch.mode === 'x') {
+          clearTimeout(settleTimer);
+          layout.dataset.swiping = '';
+          touch.left = layout.scrollLeft; // a glide may still have been running
+          touch.x = t.clientX;
+        }
       }
+      if (touch.mode !== 'x') return;
+      if (e.cancelable) e.preventDefault(); // the slide doesn't scroll up/down during it
+      layout.scrollLeft = touch.left - (t.clientX - touch.x);
+      const dt = e.timeStamp - touch.lastT;
+      if (dt > 0) touch.v = 0.8 * ((t.clientX - touch.lastX) / dt) + 0.2 * touch.v;
+      touch.lastX = t.clientX;
+      touch.lastT = e.timeStamp;
     };
     const onTouchEnd = () => {
-      const slide = touch?.slide;
+      const t = touch;
       touch = null;
-      if (!slide) return;
-      layout.style.overflowX = '';
-      // If the page had already moved sideways a little before the lock, settle back
-      if (Math.abs(layout.scrollLeft - slide.offsetLeft) > 1) {
-        layout.scrollTo({ left: slide.offsetLeft, behavior: 'smooth' });
-      }
+      if (!t || t.mode !== 'x') return;
+      const width = layout.clientWidth;
+      const from = Math.round(t.left / width);
+      const moved = (layout.scrollLeft - t.left) / width; // in slides, + = towards the next
+      let to = from;
+      if (moved > 0.25 || (moved > 0.04 && t.v < -0.3)) to = from + 1;
+      else if (moved < -0.25 || (moved < -0.04 && t.v > 0.3)) to = from - 1;
+      to = Math.max(0, Math.min(slides.length - 1, to));
+      layout.scrollTo({ left: to * width, behavior: 'smooth' });
+      settle();
     };
+    // Each scroll event during the glide pushes the snapping back a little further
+    const onScroll = () => { if (!touch && layout.dataset.swiping !== undefined) settle(); };
 
     update();
     // capture: also catches each slide's own vertical scrolling
     layout.addEventListener('scroll', schedule, { passive: true, capture: true });
     layout.addEventListener('touchstart', onTouchStart, { passive: true });
-    layout.addEventListener('touchmove', onTouchMove, { passive: true });
+    layout.addEventListener('touchmove', onTouchMove, { passive: false });
+    layout.addEventListener('scroll', onScroll, { passive: true });
     layout.addEventListener('touchend', onTouchEnd, { passive: true });
     layout.addEventListener('touchcancel', onTouchEnd, { passive: true });
     window.addEventListener('resize', schedule);
     return () => {
       cancelAnimationFrame(frame);
       layout.removeEventListener('scroll', schedule, { capture: true });
+      clearTimeout(settleTimer);
+      layout.removeEventListener('scroll', onScroll);
       layout.removeEventListener('touchstart', onTouchStart);
       layout.removeEventListener('touchmove', onTouchMove);
       layout.removeEventListener('touchend', onTouchEnd);
