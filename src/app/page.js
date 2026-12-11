@@ -174,13 +174,55 @@ export default function Home() {
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
 
+    // Phones: a swipe that goes more up/down than sideways, on a slide that scrolls (FAQ,
+    // booking cards…), stays on that slide. Thumbs rarely swipe perfectly straight, and the
+    // sideways part of a slanted swipe used to slide the page over to the next slide.
+    // Clearly sideways swipes still change slides as before.
+    let touch = null;
+    const onTouchStart = (e) => {
+      touch = null;
+      if (e.touches.length !== 1 || !window.matchMedia(MOBILE).matches) return;
+      touch = { x: e.touches[0].clientX, y: e.touches[0].clientY, decided: false, slide: null };
+    };
+    const onTouchMove = (e) => {
+      if (!touch || touch.decided) return;
+      const dx = e.touches[0].clientX - touch.x;
+      const dy = e.touches[0].clientY - touch.y;
+      if (Math.hypot(dx, dy) < 8) return; // wait for the direction to show
+      touch.decided = true;
+      const slide = e.target.closest?.('section');
+      const scrolls = slide && slide.scrollHeight - slide.clientHeight > 1;
+      if (scrolls && Math.abs(dy) > Math.abs(dx)) {
+        touch.slide = slide;
+        layout.style.overflowX = 'hidden'; // no sideways movement during this swipe
+      }
+    };
+    const onTouchEnd = () => {
+      const slide = touch?.slide;
+      touch = null;
+      if (!slide) return;
+      layout.style.overflowX = '';
+      // If the page had already moved sideways a little before the lock, settle back
+      if (Math.abs(layout.scrollLeft - slide.offsetLeft) > 1) {
+        layout.scrollTo({ left: slide.offsetLeft, behavior: 'smooth' });
+      }
+    };
+
     update();
-    // capture: also catches each slide's own vertical scrolling on mobile
+    // capture: also catches each slide's own vertical scrolling
     layout.addEventListener('scroll', schedule, { passive: true, capture: true });
+    layout.addEventListener('touchstart', onTouchStart, { passive: true });
+    layout.addEventListener('touchmove', onTouchMove, { passive: true });
+    layout.addEventListener('touchend', onTouchEnd, { passive: true });
+    layout.addEventListener('touchcancel', onTouchEnd, { passive: true });
     window.addEventListener('resize', schedule);
     return () => {
       cancelAnimationFrame(frame);
       layout.removeEventListener('scroll', schedule, { capture: true });
+      layout.removeEventListener('touchstart', onTouchStart);
+      layout.removeEventListener('touchmove', onTouchMove);
+      layout.removeEventListener('touchend', onTouchEnd);
+      layout.removeEventListener('touchcancel', onTouchEnd);
       window.removeEventListener('resize', schedule);
     };
   }, []);

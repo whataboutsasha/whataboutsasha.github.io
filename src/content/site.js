@@ -67,7 +67,7 @@ export const book = {
       price: '€10',
       link: 'bookGroup',
       // 16:9, 1600 × 900 px, in public/images
-      image: '/images/book-group.jpg',
+      image: '/images/book-group-2.jpg',
       imageAlt: 'Sasha in red kneeling on a light blue mat with her arms open, below three women doing a pilates exercise at home on a video call',
     },
     {

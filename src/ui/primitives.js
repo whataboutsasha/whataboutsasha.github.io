@@ -5,37 +5,42 @@ import { HandText } from "./HandText";
 
 export const MOBILE = '(max-width: 800px)';
 
-// One full-screen slide. Desktop: slides stack vertically. Mobile: slides sit side by side
-// and each slide scrolls vertically on its own.
+// One full-screen slide. Desktop: slides stack vertically. Mobile: slides sit side by side.
+// On both, a slide is exactly one screen tall and scrolls on its own when its content is
+// taller (the booking cards, an open FAQ answer). Snapping then only happens between slides:
+// with taller slides in the snapping container itself, Safari jumped over the rest of a
+// slide (e.g. the "Choose" buttons) straight to the next one.
 export const SlideFrame = styled.section`
   width: 100vw;
-  min-height: 100vh;
+  height: 100vh;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow-y: auto;
+  overflow-x: hidden;
   scroll-snap-align: start;
   padding: 5rem var(--dots-space) 3rem 2rem;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
 
   @media ${MOBILE} {
-    height: 100vh;
-    min-height: unset;
-    overflow-y: auto;
-    overflow-x: hidden;
     align-items: flex-start;
     padding: 5rem 1rem 6rem 1rem;
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-    &::-webkit-scrollbar { display: none; }
   }
 `;
 
 export const SlideInner = styled.div`
   width: 100%;
   max-width: min(88vw, 1200px);
+  /* Centred in the slide while it fits; when it is taller, it starts at the top (and the
+     slide scrolls) instead of being cut off at the top */
+  margin: auto;
 
   @media ${MOBILE} {
     max-width: none;
+    margin: 0;
   }
 `;
 
